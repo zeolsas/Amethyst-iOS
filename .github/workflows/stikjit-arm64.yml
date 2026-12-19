@@ -41,24 +41,18 @@ jobs:
           ls -lah ./
 
       - name: Checkout repository
-        uses: actions/checkout@main
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          lfs: false
+        env:
+          GIT_LFS_SKIP_SMUDGE: 1
 
       - name: Cache harmonise Mesa libOSMesa
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/harmonise-libOSMesa.8.dylib
           key: harmonise-libosmesa-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/build-harmonise-libosmesa.sh') }}
-
-      - name: Checkout repository submodules
-        env:
-          GIT_LFS_SKIP_SMUDGE: 1
-        run: |
-          git lfs install --skip-smudge
-          git config --global filter.lfs.smudge "git-lfs smudge --skip -- %f"
-          git config --global filter.lfs.process "git-lfs filter-process --skip"
-
-          git submodule sync --recursive
-          git submodule update --init --recursive
 
       - name: Cache iOS shaderc
         id: cache-shaderc
