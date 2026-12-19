@@ -596,6 +596,10 @@ payload: native dep_mg dep_mobilegl dep_mcmetal dep_ame_vulkan dep_jna dep_dh de
 		done; \
 	done
 	cp $(WORKINGDIR)/*.dylib $(WORKINGDIR)/AngelAuraAmethyst.app/Frameworks/ || exit 1
+ifneq ($(strip $(CADENCE_JAR)),)
+	bash "$(SOURCEDIR)/scripts/build-cadence-ios.sh" "$(WORKINGDIR)/AngelAuraAmethyst.app/Frameworks/libcadence.dylib"
+	python3 "$(SOURCEDIR)/scripts/package-cadence.py" "$(CADENCE_JAR)" "$(WORKINGDIR)/AngelAuraAmethyst.app/cadence.jar" "$(WORKINGDIR)/AngelAuraAmethyst.app/Frameworks/libcadence.dylib"
+endif
 	cp -R $(WORKINGDIR)/sidesign/MemoryLimitBridge.framework $(WORKINGDIR)/AngelAuraAmethyst.app/Frameworks/ || exit 1
 	cp $(WORKINGDIR)/libjnidispatch.jnilib $(WORKINGDIR)/AngelAuraAmethyst.app/Frameworks/ || exit 1
 ifeq ($(BUILTIN_STIKJIT),1)

@@ -29,6 +29,7 @@ jobs:
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
       SLIMMED: 1
+      CADENCE_JAR: ${{ github.workspace }}/vendor/cadence/renderer.jar
       BUILTIN_STIKJIT: 1
     steps:
       - name: Remove work folders
@@ -254,6 +255,9 @@ jobs:
           mv artifacts/org.angelauramc.amethyst-*-ios.ipa artifacts/org.angelauramc.amethyst-ios-6.0.ipa
           mv artifacts/org.angelauramc.amethyst-*-ios-trollstore.tipa artifacts/org.angelauramc.amethyst-ios-trollstore-6.0.tipa
 
+      - name: Verify Cadence payload
+        run: |
+          unzip -tq artifacts/*.ipa 'Payload/*.app/cadence.jar' 'Payload/*.app/Frameworks/libcadence.dylib'
       - name: Upload regular ipa
         uses: actions/upload-artifact@main
         with:

@@ -101,5 +101,6 @@ void clearCustomBackground(void); // removes photo/bundled background + state
 void fetchLatestReleaseNews(void (^completion)(NSDictionary *news));
 void dismissLatestReleaseNews(NSString *tag);
 
+BOOL cadenceAvailable(void);
 NSArray* getRendererKeys(BOOL containsDefault);
 NSArray* getRendererNames(BOOL containsDefault);

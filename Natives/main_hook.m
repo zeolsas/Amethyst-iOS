@@ -155,7 +155,8 @@ static const char *mcmetalPath(const char *path) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         @autoreleasepool {
-            NSString *p = [NSBundle.mainBundle.privateFrameworksPath stringByAppendingPathComponent:@"libmcmetal.dylib"];
+            NSString *name = getenv("AME_CADENCE") ? @"libcadence.dylib" : @"libmcmetal.dylib";
+            NSString *p = [NSBundle.mainBundle.privateFrameworksPath stringByAppendingPathComponent:name];
             if (access(p.fileSystemRepresentation, R_OK) == 0) strlcpy(ours, p.fileSystemRepresentation, sizeof(ours));
         }
     });

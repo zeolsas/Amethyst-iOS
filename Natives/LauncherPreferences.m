@@ -164,6 +164,15 @@ NSString* getSelectedJavaHome(NSString* defaultJRETag, int minVersion) {
 }
 
 #pragma mark Renderer
+BOOL cadenceAvailable(void) {
+    if (@available(iOS 26.0, *)) {
+        NSBundle *app = NSBundle.mainBundle;
+        return [app pathForResource:@"cadence" ofType:@"jar"] != nil &&
+            [NSFileManager.defaultManager fileExistsAtPath:
+                [app.privateFrameworksPath stringByAppendingPathComponent:@"libcadence.dylib"]];
+    }
+    return NO;
+}
 NSArray* getRendererKeys(BOOL containsDefault) {
     NSMutableArray *array = @[
         @"auto",
@@ -177,6 +186,7 @@ NSArray* getRendererKeys(BOOL containsDefault) {
         @ RENDERER_NAME_METALLUM
     ].mutableCopy;
 
+    if (cadenceAvailable()) [array addObject:@RENDERER_NAME_CADENCE];
     if (containsDefault) {
         [array insertObject:@"(default)" atIndex:0];
     }
@@ -199,6 +209,7 @@ NSArray* getRendererNames(BOOL containsDefault) {
         @"Metal (metallum, experimental, 26.x)"
     ].mutableCopy;
 
+    if (cadenceAvailable()) [array addObject:@"Cadence (Metal, Fabric 26.3, experimental)"];
     if (containsDefault) {
         [array insertObject:@"(default)" atIndex:0];
     }

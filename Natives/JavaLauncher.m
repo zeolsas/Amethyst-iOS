@@ -372,9 +372,21 @@ static int launchJVMInternal(NSString *username, id launchTarget, int width, int
         // Metallum (experimental Metal backend, 26.x only): needs the agent
         // jar and native libs packaged in the bundle. Until they are, or on
         // an older game, fall back to Zink loudly instead of failing obscure.
+        unsetenv("AME_CADENCE");
         unsetenv("AME_METALLUM");
         unsetenv("AMETHYST_METAL");
-        if (ame_renderer_from_name(renderer.UTF8String) == AME_RENDERER_METALLUM) {
+        if ([renderer isEqualToString:@RENDERER_NAME_CADENCE]) {
+            NSString *profile = [targetInfo[@"id"] description] ?: @"";
+            NSString *version = targetInfo[@"inheritsFrom"] ?: profile;
+            if (cadenceAvailable() && [profile localizedCaseInsensitiveContainsString:@"fabric"] &&
+                [version rangeOfString:@"(^|-)26[.]3([.][0-9]+)?$" options:NSRegularExpressionSearch].location != NSNotFound) {
+                setenv("AME_CADENCE", "1", 1);
+                setenv("AMETHYST_METAL", "1", 1);
+            } else {
+                showDialog(localize(@"Error", nil), @"Cadence requires the experimental iOS 26 build and Fabric 26.3. Using Zink.");
+                renderer = @RENDERER_NAME_VK_ZINK;
+            }
+        } else if (ame_renderer_from_name(renderer.UTF8String) == AME_RENDERER_METALLUM) {
             NSString *bundle = NSBundle.mainBundle.bundlePath;
             NSString *agent = [bundle stringByAppendingPathComponent:@"libs/metallum_agent.jar"];
             NSString *nativeLib = [bundle stringByAppendingPathComponent:@"Frameworks/libmetallum.dylib"];
@@ -756,6 +768,7 @@ static int launchJVMInternal(NSString *username, id launchTarget, int width, int
     const char *glLibName = headlessJar ? NULL : getenv("AME_RENDERER");
     if (glLibName) {
         if (!strcmp(glLibName, "auto") || ame_renderer_is_vulkan_native(ame_renderer_from_name(glLibName))
+                || ame_renderer_from_name(glLibName) == AME_RENDERER_CADENCE
                 || ame_renderer_from_name(glLibName) == AME_RENDERER_METALLUM) {
             // workaround only applies to 1.20.2+, MoltenVK games that ask for GL land here too
             glLibName = RENDERER_NAME_MTL_ANGLE;
@@ -792,6 +805,11 @@ static int launchJVMInternal(NSString *username, id launchTarget, int width, int
         NSLog(@"[ForgeInstaller] skipping game javaagents for headless install");
     } else {
         margv[++margc] = [NSString stringWithFormat:@"-javaagent:%@/patchjna_agent.jar=", librariesPath].UTF8String;
+        if (getenv("AME_CADENCE")) {
+            NSString *jar = [NSBundle.mainBundle pathForResource:@"cadence" ofType:@"jar"];
+            margv[++margc] = [NSString stringWithFormat:@"-Dfabric.addMods=%@", jar].UTF8String;
+            margv[++margc] = "--enable-native-access=ALL-UNNAMED";
+        }
         if (!getenv("AME_METALLUM")) {
             for (NSString *staleName in @[@"MetalUniversal-1.0.4.jar",
                                           @"MetalUniversal-1.0.2+mc26.4.1.jar"]) {

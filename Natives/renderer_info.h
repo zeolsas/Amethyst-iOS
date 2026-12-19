@@ -12,6 +12,7 @@
 #define RENDERER_NAME_KOSMICKRISP "libvulkan.dylib"
 #define RENDERER_FILE_KOSMICKRISP "libame_vulkan.dylib"
 // not a dylib: metallum is a Java agent/mod + native Metal backend for 26.x
+#define RENDERER_NAME_CADENCE "cadence-metal"
 #define RENDERER_NAME_METALLUM "metallum-metal"
 
 typedef enum {
@@ -24,7 +25,8 @@ typedef enum {
     AME_RENDERER_ZINK,
     AME_RENDERER_MOLTENVK,
     AME_RENDERER_KOSMICKRISP,
-    AME_RENDERER_METALLUM
+    AME_RENDERER_METALLUM,
+    AME_RENDERER_CADENCE
 } ame_renderer_t;
 
 static inline ame_renderer_t ame_renderer_from_name(const char *name)
@@ -37,6 +39,7 @@ static inline ame_renderer_t ame_renderer_from_name(const char *name)
     if (!strcmp(name, RENDERER_NAME_MOBILEGL)) return AME_RENDERER_MOBILEGL;
     if (!strcmp(name, RENDERER_NAME_MOLTENVK)) return AME_RENDERER_MOLTENVK;
     if (!strcmp(name, RENDERER_NAME_KOSMICKRISP)) return AME_RENDERER_KOSMICKRISP;
+    if (!strcmp(name, RENDERER_NAME_CADENCE)) return AME_RENDERER_CADENCE;
     if (!strcmp(name, RENDERER_NAME_METALLUM)) return AME_RENDERER_METALLUM;
     if (!strncmp(name, "libOSMesa", 9)) return AME_RENDERER_ZINK;
     return AME_RENDERER_UNKNOWN;
