@@ -32,15 +32,17 @@ BOOL hasCustomBackground(void);
 UIImage *getCustomBackgroundImage(void); // nil when unset/unreadable
 void applyCustomTheme(void); // window tint + notify observers (split view, Play capsule)
 void applyCustomBackgroundToViewTree(UIView *root); // clear/restore table & page backgrounds
-BOOL isChristmasThemeEnabled(void); // Settings > General toggle, default on
+BOOL isLauncherSnowEnabled(void);
 
 // Ready-made theme packs (Settings > General): one tap sets the accent
 // colour and the background gradient together. A manual custom colour or
-// custom background image still wins over the pack. The Christmas pack
-// also turns the Christmas snow toggle on (and the other packs turn it
-// off) at apply time only; after that the snow toggle is manual again.
-NSString *getThemePack(void); // @"", @"Amethyst Purple", @"Midnight", @"Christmas"
+// custom background image still wins over the pack. Snow uses the
+// normal launcher colors. Christmas adds its own accent and gradient.
+NSArray<NSString *> *themePackKeys(void);
+NSArray<NSString *> *themePackTitles(void);
+NSString *getThemePack(void);
 void applyThemePack(NSString *pack);
+void setLauncherSnowEnabled(BOOL enabled);
 NSArray<UIColor *> *getThemeGradientColors(BOOL darkAppearance); // nil: no pack
 BOOL hasThemedBackground(void); // custom image, pack gradient, or star layer
 

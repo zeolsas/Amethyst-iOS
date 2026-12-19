@@ -226,23 +226,32 @@ UIColor *getCustomAccentColor(void) {
                            alpha:1.0];
 }
 
-BOOL isChristmasThemeEnabled(void) {
-    // Default on (see PLPreferences defaults); the Settings toggle turns
-    // the snow fully off. It is the only thing that controls the snow:
-    // theme packs set it once when applied, then it is manual again.
+BOOL isLauncherSnowEnabled(void) {
     return getPrefBool(@"general.christmas_theme");
 }
 
 #pragma mark Theme packs
 
+NSArray<NSString *> *themePackKeys(void) {
+    static NSArray<NSString *> *keys;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        keys = @[@"Default", @"Snow", @"Amethyst Purple", @"Midnight", @"Christmas"];
+    });
+    return keys;
+}
+
+NSArray<NSString *> *themePackTitles(void) {
+    return @[localize(@"preference.title.theme_pack-default", nil),
+             localize(@"preference.title.theme_pack-snow", nil),
+             localize(@"preference.title.theme_pack-amethyst", nil),
+             localize(@"preference.title.theme_pack-midnight", nil),
+             localize(@"preference.title.theme_pack-christmas", nil)];
+}
+
 NSString *getThemePack(void) {
     NSString *pack = getPrefObject(@"general.theme_pack");
-    if ([pack isEqualToString:@"Amethyst Purple"] ||
-        [pack isEqualToString:@"Midnight"] ||
-        [pack isEqualToString:@"Christmas"]) {
-        return pack;
-    }
-    return @"";
+    return pack && [themePackKeys() containsObject:pack] ? pack : @"Default";
 }
 
 static UIColor *themePackAccentColor(void) {
@@ -295,26 +304,25 @@ NSArray<UIColor *> *getThemeGradientColors(BOOL darkAppearance) {
 }
 
 void applyThemePack(NSString *pack) {
-    setPrefObject(@"general.theme_pack", pack ?: @"None");
-    // One tap sets the snow to match the pack; afterwards the Christmas
-    // toggle is manual again and is never fought by the pack (turning
-    // snow back on under Midnight gives snow with the Midnight accent).
-    // "None" leaves the toggle exactly as the user left it.
-    if ([pack isEqualToString:@"Christmas"]) {
-        setPrefBool(@"general.christmas_theme", YES);
-    } else if ([pack isEqualToString:@"Amethyst Purple"] ||
-               [pack isEqualToString:@"Midnight"]) {
-        setPrefBool(@"general.christmas_theme", NO);
+    if (!pack || ![themePackKeys() containsObject:pack]) pack = @"Default";
+    setPrefObject(@"general.theme_pack", pack);
+    setPrefBool(@"general.christmas_theme", [pack isEqualToString:@"Snow"] || [pack isEqualToString:@"Christmas"]);
+    applyCustomTheme();
+}
+
+void setLauncherSnowEnabled(BOOL enabled) {
+    // Default and Snow differ only by this switch. Other themes keep
+    // their colors when the user changes the effect independently.
+    NSString *pack = getThemePack();
+    if ([pack isEqualToString:@"Default"] || [pack isEqualToString:@"Snow"]) {
+        setPrefObject(@"general.theme_pack", enabled ? @"Snow" : @"Default");
     }
+    setPrefBool(@"general.christmas_theme", enabled);
     applyCustomTheme();
 }
 
 UIColor *getAccentColor(void) {
-    // Precedence: a user-picked custom colour always wins, then the
-    // theme pack, then the default Amethyst purple. The Christmas
-    // snow toggle only controls the snow; it no longer turns the
-    // whole app red by default (Mohamed, 2026-12-19). Red remains
-    // available by explicitly picking the Christmas theme pack.
+    // A custom accent takes precedence over the theme and default purple.
     UIColor *custom = getCustomAccentColor();
     if (custom) return custom;
     UIColor *pack = themePackAccentColor();
@@ -1295,8 +1303,8 @@ static NSDictionary<NSString *, NSDictionary *> *whatsNewContent(void) {
                   @"detail": @"Pick a photo from your library to use as the app background."},
                 @{@"icon": @"paintpalette", @"title": @"Custom color",
                   @"detail": @"Choose your own accent color for buttons and highlights."},
-                @{@"icon": @"snowflake", @"title": @"Christmas theme",
-                  @"detail": @"Snow falls over the main menu. You can turn it off in Settings."},
+                @{@"icon": @"snowflake", @"title": @"Launcher themes",
+                  @"detail": @"Tap the palette in the sidebar. Choose Default for a clear view or Snow for falling snowflakes."},
                 @{@"icon": @"checkmark.circle", @"title": @"VPN and Memory status",
                   @"detail": @"Setup and the main menu now show a check or cross sign for your VPN and Memory Limit status."},
             ],

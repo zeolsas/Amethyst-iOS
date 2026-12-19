@@ -49,7 +49,13 @@
     };
     self.setPreference = ^(NSString *section, NSString *key, id value){
         NSString *keyFull = [NSString stringWithFormat:@"%@.%@", section, key];
-        setPrefObject(keyFull, value);
+        if ([keyFull isEqualToString:@"general.theme_pack"]) {
+            applyThemePack(value);
+        } else if ([keyFull isEqualToString:@"general.christmas_theme"]) {
+            setLauncherSnowEnabled([value boolValue]);
+        } else {
+            setPrefObject(keyFull, value);
+        }
     };
     
     self.hasDetail = YES;
@@ -68,6 +74,20 @@
         @[
             // General settings
             @{@"icon": @"cube"},
+            @{@"key": @"theme_pack",
+              @"hasDetail": @YES,
+              @"icon": @"paintpalette",
+              @"type": self.typePickField,
+              @"enableCondition": whenNotInGame,
+              @"pickKeys": themePackKeys(),
+              @"pickList": themePackTitles()
+            },
+            @{@"key": @"christmas_theme",
+              @"hasDetail": @YES,
+              @"icon": @"snowflake",
+              @"type": self.typeSwitch,
+              @"enableCondition": whenNotInGame
+            },
             @{@"key": @"curseforge_api_key", @"icon": @"key", @"type": self.typeButton,
               @"enableCondition": whenNotInGame, @"action": ^void(){ [self editCurseForgeKey]; }},
             @{@"key": @"check_sha",
@@ -172,23 +192,6 @@
                   localize(@"preference.title.appicon-development", nil)
               ]
             },
-            @{@"key": @"theme_pack",
-              @"hasDetail": @YES,
-              @"icon": @"paintbrush.pointed",
-              @"type": self.typePickField,
-              @"enableCondition": whenNotInGame,
-              @"action": ^void(NSString *pack) {
-                  applyThemePack(pack);
-                  [self.tableView reloadData]; // Christmas switch follows
-              },
-              @"pickKeys": @[@"None", @"Amethyst Purple", @"Midnight", @"Christmas"],
-              @"pickList": @[
-                  localize(@"preference.title.theme_pack-none", nil),
-                  localize(@"preference.title.theme_pack-amethyst", nil),
-                  localize(@"preference.title.theme_pack-midnight", nil),
-                  localize(@"preference.title.theme_pack-christmas", nil)
-              ]
-            },
             @{@"key": @"appearance",
               @"hasDetail": @YES,
               @"icon": @"circle.lefthalf.filled",
@@ -233,15 +236,6 @@
               @"type": self.typeButton,
               @"enableCondition": whenNotInGame,
               @"action": ^void(){ [self editCustomColor]; }
-            },
-            @{@"key": @"christmas_theme",
-              @"hasDetail": @YES,
-              @"icon": @"snowflake",
-              @"type": self.typeSwitch,
-              @"enableCondition": whenNotInGame,
-              @"action": ^(BOOL enabled){
-                  applyCustomTheme(); // snow + accent update live
-              }
             },
             @{@"key": @"animated_background",
               @"hasDetail": @YES,
@@ -752,6 +746,8 @@
     ];
 
     [super viewDidLoad];
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(refreshThemeRows:)
+        name:LauncherThemeDidChangeNotification object:nil];
     if (self.navigationController == nil) {
         self.tableView.alpha = 0.9;
     }
@@ -760,6 +756,25 @@
         closeButton.frame = CGRectOffset(closeButton.frame, 10, 10);
         [closeButton addTarget:self action:@selector(actionClose) forControlEvents:UIControlEventTouchUpInside];
         [self.view addSubview:closeButton];
+    }
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    [self refreshThemeRows:nil];
+}
+
+- (void)refreshThemeRows:(NSNotification *)notification {
+    // The sidebar can change these settings while the user is searching
+    // or editing another row. Leave unrelated controls alone.
+    for (NSIndexPath *path in self.tableView.indexPathsForVisibleRows) {
+        NSString *key = [self prefItemAtDisplayIndexPath:path][@"key"];
+        UITableViewCell *cell = [self.tableView cellForRowAtIndexPath:path];
+        if ([key isEqualToString:@"theme_pack"]) {
+            cell.detailTextLabel.text = getThemePack();
+        } else if ([key isEqualToString:@"christmas_theme"]) {
+            [(UISwitch *)cell.accessoryView setOn:isLauncherSnowEnabled()];
+        }
     }
 }
 

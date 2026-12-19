@@ -245,8 +245,8 @@
 "Dismiss" = "Dismiss";
 "preference.title.custom_color" = "Custom color";
 "preference.detail.custom_color" = "Pick an accent color for buttons and highlights, or reset it to the default Amethyst purple.";
-"preference.title.christmas_theme" = "Christmas theme";
-"preference.detail.christmas_theme" = "Falling snow and festive red accents in the launcher (a theme pack or custom color keeps its own accent). Turn it off to stop the snow.";
+"preference.title.christmas_theme" = "Falling snow";
+"preference.detail.christmas_theme" = "Show snowflakes over the launcher without changing its colors. Battery Saver can pause this effect.";
 "preference.title.whats_new" = "What's New";
 "preference.detail.whats_new" = "See what changed in this version of Amethyst.";
 "preference.title.appicon-default" = "Familiar Amethyst light";
@@ -255,9 +255,10 @@
 "preference.title.appicon-midnight" = "Midnight";
 "preference.title.appicon-christmas" = "Christmas";
 "preference.title.appicon-development" = "Penciled Development";
-"preference.title.theme_pack" = "Theme pack";
-"preference.detail.theme_pack" = "One tap sets the accent color and background together: Amethyst Purple, Midnight, or Christmas. A custom color or background image you picked yourself still wins.";
-"preference.title.theme_pack-none" = "None";
+"preference.title.theme_pack" = "Theme";
+"preference.detail.theme_pack" = "Default has no snow. Snow adds snowflakes to the normal colors. Christmas adds festive colors and snow. Your custom accent and wallpaper stay in place.";
+"preference.title.theme_pack-default" = "Default";
+"preference.title.theme_pack-snow" = "Snow";
 "preference.title.theme_pack-amethyst" = "Amethyst Purple";
 "preference.title.theme_pack-midnight" = "Midnight";
 "preference.title.theme_pack-christmas" = "Christmas";

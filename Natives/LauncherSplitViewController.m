@@ -311,7 +311,7 @@ extern NSMutableDictionary *prefDict;
 }
 
 - (void)refreshChristmasSnow {
-    BOOL enabled = isChristmasThemeEnabled() &&
+    BOOL enabled = isLauncherSnowEnabled() &&
         !isBatterySaverActive() &&
         UIApplication.sharedApplication.applicationState == UIApplicationStateActive &&
         self.view.window != nil;

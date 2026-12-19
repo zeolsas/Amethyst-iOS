@@ -467,6 +467,12 @@ typedef NS_ENUM(NSInteger, AMEMenuStatus) {
     self.accountBtnItem = [self drawAccountButton];
     self.updateBtnItem = [self drawUpdateButton];
     self.navigationItem.rightBarButtonItem = self.updateBtnItem;
+    self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc]
+        initWithImage:[UIImage systemImageNamed:@"paintpalette"] menu:nil];
+    self.navigationItem.leftBarButtonItem.accessibilityLabel = localize(@"preference.title.theme_pack", nil);
+    [self refreshThemeMenu:nil];
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(refreshThemeMenu:)
+        name:LauncherThemeDidChangeNotification object:nil];
     
     [self updateAccountInfo];
     
@@ -539,6 +545,28 @@ static NSComparisonResult AMCompareReleaseVersions(NSString *a, NSString *b) {
 
 - (void)dealloc {
     [NSNotificationCenter.defaultCenter removeObserver:self];
+}
+
+- (void)refreshThemeMenu:(NSNotification *)notification {
+    NSArray<NSString *> *keys = themePackKeys();
+    NSArray<NSString *> *titles = themePackTitles();
+    NSString *current = getThemePack();
+    NSMutableArray<UIAction *> *actions = [NSMutableArray array];
+    for (NSUInteger i = 0; i < keys.count; i++) {
+        NSString *pack = keys[i];
+        UIImage *image = [pack isEqualToString:@"Snow"] ? [UIImage systemImageNamed:@"snowflake"] : nil;
+        UIAction *action = [UIAction actionWithTitle:titles[i] image:image identifier:nil
+            handler:^(UIAction *sender) {
+                applyThemePack(pack);
+                playUISelectionHaptic();
+            }];
+        if ([pack isEqualToString:current]) {
+            action.state = UIMenuElementStateOn;
+        }
+        [actions addObject:action];
+    }
+    self.navigationItem.leftBarButtonItem.menu = [UIMenu
+        menuWithTitle:localize(@"preference.title.theme_pack", nil) children:actions];
 }
 
 - (UIBarButtonItem *)makeUpdateButtonItem {

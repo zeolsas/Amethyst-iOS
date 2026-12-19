@@ -20,6 +20,7 @@ typedef void (^SetPreferenceBlock)(NSString *, NSString *, id);
 
 - (BOOL)prefIsSearching;
 - (NSInteger)prefOriginalSectionForDisplaySection:(NSInteger)section;
+- (NSDictionary *)prefItemAtDisplayIndexPath:(NSIndexPath *)indexPath;
 
 - (UIBarButtonItem *)drawHelpButton;
 // Keyboard (Cmd+F) / controller navigation in Settings lists.

@@ -108,8 +108,8 @@
             @"custom_background": @YES,
             @"background_blur": @YES,
             @"custom_color": @"",
-            @"christmas_theme": @YES,
-            @"theme_pack": @"None",
+            @"christmas_theme": @NO,
+            @"theme_pack": @"Default",
             @"appearance": @"Auto",
             @"animated_background": @YES,
             @"tinted_glass": @YES,
@@ -232,6 +232,11 @@
         NSMutableDictionary *general = [pref[@"general"] mutableCopy];
         if (!general) {
             general = [NSMutableDictionary new];
+        }
+        // The old "None" preset could have snow on or off. Preserve the
+        // user's appearance and show the matching choice in both pickers.
+        if (!general[@"theme_pack"] || [general[@"theme_pack"] isEqual:@"None"]) {
+            general[@"theme_pack"] = [general[@"christmas_theme"] boolValue] ? @"Snow" : @"Default";
         }
         if (!general[@"custom_background"]) {
             general[@"custom_background"] = @NO;
