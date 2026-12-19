@@ -29,6 +29,8 @@ jobs:
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
       SLIMMED: 1
+      IPA_PATH: artifacts/org.angelauramc.amethyst-ios-6.0.ipa
+      TIPA_PATH: artifacts/org.angelauramc.amethyst-ios-trollstore-6.0.tipa
       CADENCE_JAR: ${{ github.workspace }}/vendor/cadence/renderer.jar
       BUILTIN_STIKJIT: 1
     steps:
@@ -252,20 +254,24 @@ jobs:
 
       - name: Rename artifacts
         run: |
-          mv artifacts/org.angelauramc.amethyst-*-ios.ipa artifacts/org.angelauramc.amethyst-ios-6.0.ipa
-          mv artifacts/org.angelauramc.amethyst-*-ios-trollstore.tipa artifacts/org.angelauramc.amethyst-ios-trollstore-6.0.tipa
+          mv artifacts/org.angelauramc.amethyst-*-ios.ipa "$IPA_PATH"
+          mv artifacts/org.angelauramc.amethyst-*-ios-trollstore.tipa "$TIPA_PATH"
 
       - name: Verify Cadence payload
         run: |
-          unzip -tq artifacts/*.ipa 'Payload/*.app/cadence.jar' 'Payload/*.app/Frameworks/libcadence.dylib'
+          # Slimmed builds share the directory. Test each upload as a separate archive.
+          for archive in "$IPA_PATH" "$TIPA_PATH"; do
+            unzip -tq "$archive" 'Payload/*.app/cadence.jar' 'Payload/*.app/Frameworks/libcadence.dylib'
+          done
+
       - name: Upload regular ipa
         uses: actions/upload-artifact@main
         with:
           name: org.angelauramc.amethyst-ios-6.0.ipa
-          path: artifacts/org.angelauramc.amethyst-ios-6.0.ipa
+          path: ${{ env.IPA_PATH }}
 
       - name: Upload regular tipa
         uses: actions/upload-artifact@main
         with:
           name: org.angelauramc.amethyst-ios-trollstore-6.0.tipa
-          path: artifacts/org.angelauramc.amethyst-ios-trollstore-6.0.tipa
+          path: ${{ env.TIPA_PATH }}
